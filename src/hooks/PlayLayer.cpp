@@ -2,6 +2,7 @@
 #include "UILayer.hpp"
 #include <Geode/binding/CheckpointObject.hpp>
 #include <Geode/binding/PlayerObject.hpp>
+#include <Geode/binding/StartPosObject.hpp>
 #include <jasmine/hook.hpp>
 
 using namespace geode::prelude;
@@ -12,14 +13,15 @@ void CSPlayLayer::onModify(ModifyBase<ModifyDerive<CSPlayLayer, PlayLayer>>& sel
 }
 
 void CSPlayLayer::loadFromCheckpoint(CheckpointObject* object) {
-    if (object == m_currentCheckpoint) return PlayLayer::loadFromCheckpoint(object);
+    auto startingCheckpoint = m_startPosObject ? static_cast<CheckpointObject*>(m_checkpointsDict->objectForKey(m_startPosObject->m_uniqueID)) : nullptr;
+    if (object == startingCheckpoint) return PlayLayer::loadFromCheckpoint(object);
 
     auto currentCheckpoint = m_fields->m_currentCheckpoint;
     if (currentCheckpoint) return PlayLayer::loadFromCheckpoint(currentCheckpoint);
 
     startMusic();
-    if (m_startPosObject && m_currentCheckpoint) {
-        PlayLayer::loadFromCheckpoint(m_currentCheckpoint);
+    if (m_startPosObject && startingCheckpoint) {
+        PlayLayer::loadFromCheckpoint(startingCheckpoint);
     }
     else {
         // For the Blending Glow mod by NinKaz
